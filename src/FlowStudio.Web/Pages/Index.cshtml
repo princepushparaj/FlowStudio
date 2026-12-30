@@ -1,0 +1,16 @@
+@page
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Mvc
+@inject FlowDbContext Db
+@functions {
+    public async Task<IActionResult> OnPostAsync([FromServices] FlowDbContext db, string name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return RedirectToPage();
+        var project = new Project { Name = name.Trim() };
+        db.Add(project); await db.SaveChangesAsync();
+        return RedirectToPage("Project", new { id = project.Id });
+    }
+}
+<form method="post"><input name="name" placeholder="Project name" required> <button>Create project</button></form>
+<ul>@foreach (var p in await Db.Projects.OrderBy(p => p.Name).ToListAsync()) {
+    <li><a asp-page="Project" asp-route-id="@p.Id">@p.Name</a></li> }</ul>

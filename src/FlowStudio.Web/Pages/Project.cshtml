@@ -1,0 +1,23 @@
+@page "{id:int}"
+@model ProjectModel
+<h3>@Model.Project.Name</h3>
+<form method="post" asp-page-handler="Style">
+  <label>Common style, added to every prompt</label>
+  <textarea name="style" rows="3">@Model.Project.StylePrompt</textarea><button>Save style</button>
+</form>
+<h4>Common assets</h4>
+@foreach (var kind in Enum.GetValues<AssetKind>()) {
+  <form method="post" asp-page-handler="Asset" enctype="multipart/form-data">
+    <input type="hidden" name="kind" value="@kind">
+    <b>@kind</b> @(Model.Kinds.Contains(kind) ? "✓" : "") <input type="file" name="file" required> <button>Upload</button>
+  </form>
+}
+<p>Intro and outro (thank-you): MP4, PNG or JPG. Logo and subscribe/like: PNG.</p>
+<h4>Import timeline</h4>
+<form method="post" asp-page-handler="Import" enctype="multipart/form-data">
+  <input type="file" name="file" accept=".csv" required> <button>Import and queue</button> @Model.Error
+</form>
+<table><tr><th>Run</th><th>File</th><th>Status</th><th>Shots done</th></tr>
+@foreach (var r in Model.Runs) {
+  <tr><td><a asp-page="Run" asp-route-id="@r.Id">#@r.Id</a></td><td>@r.FileName</td><td>@r.Status</td><td>@r.Done / @r.Total</td></tr> }
+</table>

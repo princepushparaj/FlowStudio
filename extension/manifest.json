@@ -1,0 +1,7 @@
+{
+  "manifest_version": 3, "name": "Flow Studio Bridge", "version": "1.0.0",
+  "permissions": ["debugger", "downloads"],
+  "host_permissions": ["https://labs.google/*", "https://flow.google.com/*", "http://localhost/*"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [{ "matches": ["https://labs.google/*", "https://flow.google.com/*"], "js": ["content.js"] }]
+}

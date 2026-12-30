@@ -1,0 +1,33 @@
+@page "{id:int}"
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Mvc
+@inject FlowDbContext Db
+@functions {
+    public async Task<IActionResult> OnPostAsync([FromServices] FlowDbContext db, int id, int? shotId)
+    {
+        var run = await db.Runs.Include(r => r.Shots).FirstOrDefaultAsync(r => r.Id == id);
+        if (run is { Status: RunStatus.NeedsAttention })
+        {
+            run.Shots.FirstOrDefault(s => s.Id == shotId)?.Requeue();
+            run.Status = RunStatus.Queued;
+            await db.SaveChangesAsync();
+        }
+        return RedirectToPage(new { id });
+    }
+}
+@{
+    var run = await Db.Runs.Include(r => r.Shots).FirstOrDefaultAsync(r => r.Id == int.Parse((string)RouteData.Values["id"]!));
+}
+@if (run is null) { <p>Run not found.</p> return; }
+@section head { @if (run.Status is RunStatus.Queued or RunStatus.Running or RunStatus.Composing) { <meta http-equiv="refresh" content="5"> } }
+<p><a asp-page="Project" asp-route-id="@run.ProjectId">Back to project</a></p>
+<h3>Run #@run.Id: @run.Status</h3>
+<p>@run.Message</p>
+@if (run.OutputPath is not null) { <p>Final video on the engine machine: <code>@run.OutputPath</code></p> }
+@if (run.Status == RunStatus.NeedsAttention) { <form method="post"><button>Resume run</button></form> }
+<table><tr><th>Time (s)</th><th>Type</th><th>Status</th><th>Note</th></tr>
+@foreach (var s in run.Shots.OrderBy(s => s.Start)) {
+  <tr><td>@s.Start–@s.End</td><td>@s.Type</td><td>@s.Status</td><td>@s.Error
+  @if (run.Status == RunStatus.NeedsAttention && s.Status is ShotStatus.Failed or ShotStatus.NeedsReview) {
+    <form method="post"><input type="hidden" name="shotId" value="@s.Id"><button>Requeue</button></form> }</td></tr> }
+</table>

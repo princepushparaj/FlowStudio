@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="src/FlowStudio.Domain/FlowStudio.Domain.csproj" />
+  <Project Path="src/FlowStudio.Application/FlowStudio.Application.csproj" />
+  <Project Path="src/FlowStudio.Infrastructure/FlowStudio.Infrastructure.csproj" />
+  <Project Path="src/FlowStudio.Web/FlowStudio.Web.csproj" />
+  <Project Path="src/FlowStudio.Engine/FlowStudio.Engine.csproj" />
+  <Project Path="tests/FlowStudio.Tests/FlowStudio.Tests.csproj" />
+</Solution>
